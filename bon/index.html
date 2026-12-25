@@ -66,10 +66,12 @@ h2.v{border-top:2px solid var(--blue);padding-top:26px;font-size:32px}
 <fieldset><legend>Pour quelle pièce ?</legend><div class="ch" id="piece"></div></fieldset>
 <fieldset><legend>Quelle finition ?</legend><div class="ch" id="fini"></div></fieldset>
 <div class="f"><label for="plus">Une taille, une couleur, un détail ?</label><input type="text" id="plus" maxlength="200" placeholder="Exemple : 30 cm de haut maximum"></div>
-<div class="f"><label id="env">Envoyer mon souhait à Ricardo</label><p style="margin:0">Le message s’écrit tout seul. Il reste à choisir Ricardo dans les contacts et à l’envoyer.</p>
-<div class="go" id="bloc" hidden style="grid-template-columns:minmax(0,1fr)"><button type="button" id="avec">Envoyer avec mon image</button></div>
-<div class="go" id="sans" role="group" aria-labelledby="env"><button type="button" data-v="sms">Par SMS</button><button type="button" data-v="wa">Par WhatsApp</button><button type="button" class="alt" data-v="cp">Copier le texte</button></div>
-<p class="msg" id="msg" role="status"></p></div>
+<div class="f"><label id="env">Envoyer mon souhait à Ricardo</label><p style="margin:0">Ricardo reçoit le souhait et l’image par mail.</p>
+<input type="text" id="piege" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+<div class="go" style="grid-template-columns:minmax(0,1fr)"><button type="button" id="mail">Envoyer</button></div>
+<p class="msg" id="msg" role="status"></p>
+<div id="secours" hidden><div class="go" id="bloc" hidden style="grid-template-columns:minmax(0,1fr)"><button type="button" id="avec" class="alt">Partager avec mon image</button></div>
+<div class="go" id="sans" role="group" aria-labelledby="env"><button type="button" data-v="sms">Par SMS</button><button type="button" data-v="wa">Par WhatsApp</button><button type="button" class="alt" data-v="cp">Copier le texte</button></div></div></div>
 </form>
 <h2 class="v">Son projet CALCIFER en vidéos</h2>
 <div class="pair">
@@ -128,6 +130,18 @@ $('avec').addEventListener('click',async()=>{
   const d={text:texte(),files:[image]};
   if(!navigator.canShare||!navigator.canShare(d)){$('msg').textContent='Cet appareil ne sait pas envoyer l’image d’ici. Envoyer le souhait par SMS ou WhatsApp, puis ajouter l’image dans la conversation.';return}
   try{await navigator.share(d);$('msg').textContent='Si le texte manque à côté de l’image, utiliser « Copier le texte » et le coller à la suite.'}catch(x){if(x.name!=='AbortError')$('msg').textContent='L’envoi n’a pas marché. Essayer par SMS ou WhatsApp, puis ajouter l’image dans la conversation.'}
+});
+const ADRESSE='https://script.google.com/macros/s/AKfycbw3uVQwIbjVJZ66mwzjDANM506dhNh-iecO7smdbE4wT_y44hUK8GpVd5fPE5U-_JH6PA/exec';
+const b64=f=>new Promise((ok,ko)=>{const l=new FileReader();l.onload=()=>ok(l.result.split(',')[1]);l.onerror=ko;l.readAsDataURL(f)});
+$('mail').addEventListener('click',async()=>{
+  if(!complet())return;
+  const b=$('mail');b.disabled=true;b.textContent='Envoi en cours…';$('msg').textContent='';
+  try{
+    const r=await fetch(ADRESSE,{method:'POST',signal:AbortSignal.timeout(40000),body:JSON.stringify({nom:nom||$('nom').value.trim(),no,idees:$('souhait').value.trim(),lien:$('lien').value.trim(),piece:val('piece'),finition:val('fini'),detail:$('plus').value.trim(),image:image?await b64(image):'',piege:$('piege').value})});
+    if(!(await r.json()).ok)throw 0;
+    $('msg').textContent='C’est envoyé, merci ! Ricardo a reçu le souhait.';$('secours').hidden=true;b.textContent='Envoyer une autre idée';
+  }catch(x){$('msg').textContent='L’envoi n’a pas marché. Réessayer, ou utiliser un de ces boutons :';$('secours').hidden=false;b.textContent='Réessayer'}
+  b.disabled=false;
 });
 $('sans').addEventListener('click',async e=>{
   const v=e.target.dataset.v;if(!v)return;
