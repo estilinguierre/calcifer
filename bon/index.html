@@ -41,6 +41,11 @@ fieldset{border:0;margin:26px 0 0;padding:0}
 .ch input:checked+span{background:var(--blue);color:var(--bg)}
 .ch input:focus-visible+span{outline:3px solid #d98a1f;outline-offset:2px}
 .f{margin-top:26px}
+input[type=url]{width:100%;font:inherit;font-size:18px;color:inherit;background:transparent;border:2px solid var(--blue);border-radius:4px;padding:12px 14px}
+#photo{display:none}.ph{display:flex;flex-wrap:wrap;gap:10px}
+.ph button{font:inherit;font-weight:700;font-size:18px;min-height:52px;padding:8px 18px;border:2px dashed var(--blue);border-radius:4px;background:transparent;color:var(--blue);cursor:pointer}
+#oter{border-style:solid}#vue{display:block;max-width:100%;max-height:300px;margin-top:14px;border-radius:4px}[hidden]{display:none!important}
+#avec{width:100%}
 .go{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
 .go button{font:inherit;font-weight:700;font-size:19px;min-height:56px;border-radius:4px;border:2px solid var(--blue);background:var(--blue);color:var(--bg);cursor:pointer;padding:8px}
 .go .alt{background:transparent;color:var(--blue)}
@@ -54,13 +59,16 @@ h2.v{border-top:2px solid var(--blue);padding-top:26px;font-size:32px}
 <main class="in">
 <form id="f" novalidate>
 <div id="qui" class="f" style="margin:0 0 26px" hidden><label for="nom">Mon prénom</label><input type="text" id="nom" autocomplete="given-name" maxlength="40"></div>
-<label for="souhait">Quel objet me ferait plaisir ?</label>
+<label for="souhait">Mes idées de cadeau déco</label>
 <textarea id="souhait" maxlength="600" placeholder="Exemple : un bougeoir pour la table du salon"></textarea>
+<div class="f"><label for="lien">Un lien internet</label><input type="url" id="lien" inputmode="url" autocapitalize="off" autocomplete="off" maxlength="600" placeholder="Coller ici l’adresse de la page"></div>
+<div class="f"><label for="photo">Une image</label><input type="file" id="photo" accept="image/*"><div class="ph"><button type="button" id="choisir">Ajouter une image</button><button type="button" id="oter" hidden>Enlever l’image</button></div><img id="vue" alt="Image choisie" hidden></div>
 <fieldset><legend>Pour quelle pièce ?</legend><div class="ch" id="piece"></div></fieldset>
 <fieldset><legend>Quelle finition ?</legend><div class="ch" id="fini"></div></fieldset>
 <div class="f"><label for="plus">Une taille, une couleur, un détail ?</label><input type="text" id="plus" maxlength="200" placeholder="Exemple : 30 cm de haut maximum"></div>
 <div class="f"><label id="env">Envoyer mon souhait à Ricardo</label><p style="margin:0">Le message s’écrit tout seul. Il reste à choisir Ricardo dans les contacts et à l’envoyer.</p>
-<div class="go" role="group" aria-labelledby="env"><button type="button" data-v="sms">Par SMS</button><button type="button" data-v="wa">Par WhatsApp</button><button type="button" class="alt" data-v="cp">Copier le texte</button></div>
+<div class="go" id="bloc" hidden style="grid-template-columns:minmax(0,1fr)"><button type="button" id="avec">Envoyer avec mon image</button></div>
+<div class="go" id="sans" role="group" aria-labelledby="env"><button type="button" data-v="sms">Par SMS</button><button type="button" data-v="wa">Par WhatsApp</button><button type="button" class="alt" data-v="cp">Copier le texte</button></div>
 <p class="msg" id="msg" role="status"></p></div>
 </form>
 <h2 class="v">Son projet CALCIFER en vidéos</h2>
@@ -89,23 +97,46 @@ puces('piece',['Salon','Cuisine','Chambre','Entrée','Bureau','Jardin']);
 puces('fini',['Noir mat','Acier brut verni','Acier et bois','Couleur','Surprise']);
 const val=n=>document.querySelector('input[name='+n+']:checked')?.value||'';
 const cle=()=>'souhait-'+no+nom;
-function garder(){try{localStorage.setItem(cle(),JSON.stringify([$('souhait').value,val('piece'),val('fini'),$('plus').value]))}catch(e){}}
-function reprendre(){try{const d=JSON.parse(localStorage.getItem(cle()));if(!d)return;$('souhait').value=d[0];$('plus').value=d[3];[['piece',1],['fini',2]].forEach(([n,k])=>document.querySelectorAll('input[name='+n+']').forEach(i=>i.checked=i.value===d[k]))}catch(e){}}
+function garder(){try{localStorage.setItem(cle(),JSON.stringify([$('souhait').value,val('piece'),val('fini'),$('plus').value,$('lien').value]))}catch(e){}}
+function reprendre(){try{const d=JSON.parse(localStorage.getItem(cle()));if(!d)return;$('souhait').value=d[0];$('plus').value=d[3]||'';$('lien').value=d[4]||'';[['piece',1],['fini',2]].forEach(([n,k])=>document.querySelectorAll('input[name='+n+']').forEach(i=>i.checked=i.value===d[k]))}catch(e){}}
 function texte(){
   const q=nom||$('nom').value.trim();
-  return ['Bonjour Ricardo, voici mon souhait pour mon objet déco.',(q?'De : '+q:'')+(no?(q?', ':'')+'bon n° '+no+'/9':''),'Objet : '+$('souhait').value.trim(),val('piece')&&'Pièce : '+val('piece'),val('fini')&&'Finition : '+val('fini'),$('plus').value.trim()&&'Détail : '+$('plus').value.trim()].filter(Boolean).join('\n');
+  return ['Bonjour Ricardo, voici mon souhait pour mon objet déco.',(q?'De : '+q:'')+(no?(q?', ':'')+'bon n° '+no+'/9':''),$('souhait').value.trim()&&'Idées : '+$('souhait').value.trim(),val('piece')&&'Pièce : '+val('piece'),val('fini')&&'Finition : '+val('fini'),$('plus').value.trim()&&'Détail : '+$('plus').value.trim(),$('lien').value.trim()&&'Lien : '+$('lien').value.trim()].filter(Boolean).join('\n');
 }
 $('f').addEventListener('input',garder);
 $('f').addEventListener('submit',e=>e.preventDefault());
-document.querySelector('.go').addEventListener('click',async e=>{
+let image=null;
+$('choisir').addEventListener('click',()=>$('photo').click());
+function montrer(){const u=image&&URL.createObjectURL(image);$('vue').hidden=$('oter').hidden=$('bloc').hidden=!image;if(image)$('vue').src=u;$('choisir').textContent=image?'Changer l’image':'Ajouter une image'}
+$('oter').addEventListener('click',()=>{image=null;$('photo').value='';$('msg').textContent='';montrer()});
+$('photo').addEventListener('change',()=>{
+  const f=$('photo').files[0];if(!f)return;
+  const i=new Image(),u=URL.createObjectURL(f);
+  i.onload=()=>{const k=Math.min(1,1600/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);
+    c.toBlob(b=>{URL.revokeObjectURL(u);image=b?new File([b],'souhait-'+(no||'deco')+'.jpg',{type:'image/jpeg'}):f;montrer()},'image/jpeg',.88)};
+  i.onerror=()=>{URL.revokeObjectURL(u);$('photo').value='';$('msg').textContent='Cette image ne s’ouvre pas. Essayer une photo ou une capture d’écran.'};
+  i.src=u;
+});
+function complet(){
+  if(!nom&&!$('nom').value.trim()){$('msg').textContent='Il manque le prénom.';$('nom').focus();return false}
+  if(!$('souhait').value.trim()&&!$('lien').value.trim()&&!image){$('msg').textContent='Il manque une idée : un texte, un lien ou une image.';$('souhait').focus();return false}
+  garder();return true;
+}
+$('avec').addEventListener('click',async()=>{
+  if(!complet())return;
+  const d={text:texte(),files:[image]};
+  if(!navigator.canShare||!navigator.canShare(d)){$('msg').textContent='Cet appareil ne sait pas envoyer l’image d’ici. Envoyer le souhait par SMS ou WhatsApp, puis ajouter l’image dans la conversation.';return}
+  try{await navigator.share(d);$('msg').textContent='Si le texte manque à côté de l’image, utiliser « Copier le texte » et le coller à la suite.'}catch(x){if(x.name!=='AbortError')$('msg').textContent='L’envoi n’a pas marché. Essayer par SMS ou WhatsApp, puis ajouter l’image dans la conversation.'}
+});
+$('sans').addEventListener('click',async e=>{
   const v=e.target.dataset.v;if(!v)return;
-  if(!nom&&!$('nom').value.trim()){$('msg').textContent='Il manque le prénom.';$('nom').focus();return}
-  if(!$('souhait').value.trim()){$('msg').textContent='Il manque l’objet souhaité.';$('souhait').focus();return}
-  garder();const t=texte(),u=encodeURIComponent(t);
-  if(v==='sms'){$('msg').textContent='Choisir Ricardo, puis envoyer.';location.href='sms:?&body='+u}
-  if(v==='wa'){$('msg').textContent='Choisir Ricardo, puis envoyer.';location.href='https://wa.me/?text='+u}
+  if(!complet())return;
+  const t=texte(),u=encodeURIComponent(t);
+  if(v==='sms'){$('msg').textContent=image?'Choisir Ricardo, envoyer, puis ajouter l’image dans la conversation.':'Choisir Ricardo, puis envoyer.';location.href='sms:?&body='+u}
+  if(v==='wa'){$('msg').textContent=image?'Choisir Ricardo, envoyer, puis ajouter l’image dans la conversation.':'Choisir Ricardo, puis envoyer.';location.href='https://wa.me/?text='+u}
   if(v==='cp'){try{await navigator.clipboard.writeText(t);$('msg').textContent='Texte copié. Il reste à le coller dans un message à Ricardo.'}catch(x){$('msg').textContent=t}}
 });
-addEventListener('hashchange',()=>{lire();$('f').reset();reprendre()});
+addEventListener('hashchange',()=>{lire();$('f').reset();image=null;$('msg').textContent='';montrer();reprendre()});
 lire();reprendre();
 </script></body></html>
