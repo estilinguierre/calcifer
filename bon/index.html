@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Mon objet déco, par Mission Métal</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../logo.jpg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1f3b);--ink:light-dark(#111111,#eef4fb);--blue:light-dark(#1a4f8f,#a9cbee)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Saira Semi Condensed",system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1060px;margin:0 auto;padding-inline:18px}
+header{background:#164478 linear-gradient(150deg,#1f5089,#12305a);color:#fff}
+header .in{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:32px;align-items:center;padding-block:28px}
+header img{display:block;width:100%;height:auto}
+h1{font-size:clamp(38px,7vw,60px);line-height:1;letter-spacing:.04em;margin:0}
+.by{font-size:22px;color:#a9cbee;margin:6px 0 16px}
+header p{margin:0;max-width:52ch}
+section{padding-block:30px 6px}
+h2{font-size:27px;line-height:1.15;margin:0 0 4px}
+section p{margin:0 0 12px;max-width:66ch}
+video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+main{padding-bottom:34px}footer{border-top:2px solid var(--blue);padding-block:18px 34px}
+footer p{margin:0 0 8px;max-width:75ch}
+b{color:var(--blue)}
+@media(max-width:720px){header .in{grid-template-columns:minmax(0,1fr);gap:20px}header img{max-width:230px}.pair{grid-template-columns:minmax(0,1fr);gap:30px}}
+
+header h1{letter-spacing:0;overflow-wrap:anywhere}
+.no{display:inline-block;border:2px solid #fff;padding:4px 14px;font-weight:700;font-size:20px;margin:0 0 14px}
+form{padding-block:30px 40px;max-width:720px}
+label,legend{display:block;font-weight:700;font-size:20px;margin:0 0 8px;padding:0}
+textarea,input[type=text]{width:100%;font:inherit;font-size:18px;color:inherit;background:transparent;border:2px solid var(--blue);border-radius:4px;padding:12px 14px}
+textarea{min-height:132px;resize:vertical}
+:focus-visible{outline:3px solid #d98a1f;outline-offset:2px}
+fieldset{border:0;margin:26px 0 0;padding:0}
+.ch{display:flex;flex-wrap:wrap;gap:10px}
+.ch label{font-weight:500;font-size:17px;margin:0;cursor:pointer}
+.ch input{position:absolute;opacity:0;width:1px;height:1px}
+.ch span{display:block;border:1.5px solid var(--blue);border-radius:4px;padding:10px 14px}
+.ch input:checked+span{background:var(--blue);color:var(--bg)}
+.ch input:focus-visible+span{outline:3px solid #d98a1f;outline-offset:2px}
+.f{margin-top:26px}
+.go{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.go button{font:inherit;font-weight:700;font-size:19px;min-height:56px;border-radius:4px;border:2px solid var(--blue);background:var(--blue);color:var(--bg);cursor:pointer;padding:8px}
+.go .alt{background:transparent;color:var(--blue)}
+.msg{min-height:1.5em;font-weight:500;margin:12px 0 0}
+h2.v{border-top:2px solid var(--blue);padding-top:26px;font-size:32px}
+@media(max-width:720px){header img{max-width:170px}.go{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><div class="in"><img src="../logo.jpg" width="854" height="816" alt="Mission Métal : métallerie, décoration, réparations">
+<div><p class="no" id="no" hidden></p><h1 id="titre">Mon objet déco</h1>
+<p style="margin-top:12px;font-size:20px">Un objet déco unique et numéroté, fabriqué par Ricardo dès l’ouverture de Mission Métal, en janvier 2027.</p></div></div></header>
+<main class="in">
+<form id="f" novalidate>
+<div id="qui" class="f" style="margin:0 0 26px" hidden><label for="nom">Mon prénom</label><input type="text" id="nom" autocomplete="given-name" maxlength="40"></div>
+<label for="souhait">Quel objet me ferait plaisir ?</label>
+<textarea id="souhait" maxlength="600" placeholder="Exemple : un bougeoir pour la table du salon"></textarea>
+<fieldset><legend>Pour quelle pièce ?</legend><div class="ch" id="piece"></div></fieldset>
+<fieldset><legend>Quelle finition ?</legend><div class="ch" id="fini"></div></fieldset>
+<div class="f"><label for="plus">Une taille, une couleur, un détail ?</label><input type="text" id="plus" maxlength="200" placeholder="Exemple : 30 cm de haut maximum"></div>
+<div class="f"><label id="env">Envoyer mon souhait à Ricardo</label><p style="margin:0">Le message s’écrit tout seul. Il reste à choisir Ricardo dans les contacts et à l’envoyer.</p>
+<div class="go" role="group" aria-labelledby="env"><button type="button" data-v="sms">Par SMS</button><button type="button" data-v="wa">Par WhatsApp</button><button type="button" class="alt" data-v="cp">Copier le texte</button></div>
+<p class="msg" id="msg" role="status"></p></div>
+</form>
+<h2 class="v">Son projet CALCIFER en vidéos</h2>
+<div class="pair">
+<section><h2>La presse à blocs</h2><p>Le cycle complet en 3D. 57 secondes, sans son.</p>
+<video controls playsinline preload="metadata" poster="../presse.jpg" src="../presse.mp4"></video></section>
+<section><h2>Le projet en 1 minute</h2><p>La vue d’ensemble : des décombres à la maison. Avec voix.</p>
+<video controls playsinline preload="metadata" poster="../ensemble.jpg" src="../ensemble.mp4"></video></section>
+<section><h2>Les machines en 1 minute</h2><p>Comment les gravats deviennent des blocs. Avec voix.</p>
+<video controls playsinline preload="metadata" poster="../machines-courte.jpg" src="../machines-courte.mp4"></video></section>
+</div></main>
+<footer class="in"><p><b>Projet en conception.</b> Les images sont de synthèse et les machines ne sont pas encore fabriquées. Dans les vidéos avec voix, le projet porte encore son premier nom, REBUILD MOBILE.</p>
+<p><b>Mission Métal</b>, Varaville. Ouverture janvier 2027.</p></footer>
+<script>
+const $=i=>document.getElementById(i);
+let nom='',no='';
+function lire(){
+  let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}
+  const m=h.match(/^([1-9])-([\p{L}_' -]{1,40})$/u);
+  no=m?m[1]:'';nom=m?m[2].replace(/_/g,' ').trim():'';
+  $('titre').textContent=nom?'Bonjour '+nom:'Mon objet déco';
+  $('no').hidden=!no;$('no').textContent='Bon n° '+no+'/9';$('qui').hidden=!!nom;
+}
+const puces=(id,l)=>l.forEach(t=>{const a=document.createElement('label'),i=document.createElement('input'),s=document.createElement('span');i.type='radio';i.name=id;i.value=t;s.textContent=t;a.append(i,s);$(id).append(a)});
+puces('piece',['Salon','Cuisine','Chambre','Entrée','Bureau','Jardin']);
+puces('fini',['Noir mat','Acier brut verni','Acier et bois','Couleur','Surprise']);
+const val=n=>document.querySelector('input[name='+n+']:checked')?.value||'';
+const cle=()=>'souhait-'+no+nom;
+function garder(){try{localStorage.setItem(cle(),JSON.stringify([$('souhait').value,val('piece'),val('fini'),$('plus').value]))}catch(e){}}
+function reprendre(){try{const d=JSON.parse(localStorage.getItem(cle()));if(!d)return;$('souhait').value=d[0];$('plus').value=d[3];[['piece',1],['fini',2]].forEach(([n,k])=>document.querySelectorAll('input[name='+n+']').forEach(i=>i.checked=i.value===d[k]))}catch(e){}}
+function texte(){
+  const q=nom||$('nom').value.trim();
+  return ['Bonjour Ricardo, voici mon souhait pour mon objet déco.',(q?'De : '+q:'')+(no?(q?', ':'')+'bon n° '+no+'/9':''),'Objet : '+$('souhait').value.trim(),val('piece')&&'Pièce : '+val('piece'),val('fini')&&'Finition : '+val('fini'),$('plus').value.trim()&&'Détail : '+$('plus').value.trim()].filter(Boolean).join('\n');
+}
+$('f').addEventListener('input',garder);
+$('f').addEventListener('submit',e=>e.preventDefault());
+document.querySelector('.go').addEventListener('click',async e=>{
+  const v=e.target.dataset.v;if(!v)return;
+  if(!nom&&!$('nom').value.trim()){$('msg').textContent='Il manque le prénom.';$('nom').focus();return}
+  if(!$('souhait').value.trim()){$('msg').textContent='Il manque l’objet souhaité.';$('souhait').focus();return}
+  garder();const t=texte(),u=encodeURIComponent(t);
+  if(v==='sms'){$('msg').textContent='Choisir Ricardo, puis envoyer.';location.href='sms:?&body='+u}
+  if(v==='wa'){$('msg').textContent='Choisir Ricardo, puis envoyer.';location.href='https://wa.me/?text='+u}
+  if(v==='cp'){try{await navigator.clipboard.writeText(t);$('msg').textContent='Texte copié. Il reste à le coller dans un message à Ricardo.'}catch(x){$('msg').textContent=t}}
+});
+addEventListener('hashchange',()=>{lire();$('f').reset();reprendre()});
+lire();reprendre();
+</script></body></html>
